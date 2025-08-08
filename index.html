@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Death Clock - When Will You Die?</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 50%, #2c3e50 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(120, 0, 0, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(80, 0, 0, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(60, 0, 0, 0.3) 0%, transparent 50%);
+            animation: pulse 4s ease-in-out infinite alternate;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 0.5; }
+            100% { opacity: 0.8; }
+        }
+        
+        .container {
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            border: 2px solid #8b0000;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 
+                0 20px 40px rgba(0, 0, 0, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .skull {
+            font-size: 4em;
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        h1 {
+            color: #ff4444;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+            font-weight: bold;
+        }
+        
+        .subtitle {
+            color: #ccc;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+            font-style: italic;
+        }
+        
+        .warning {
+            background: rgba(139, 0, 0, 0.2);
+            border: 1px solid #8b0000;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 25px;
+            color: #ffcccc;
+            font-size: 0.9em;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #fff;
+            font-weight: 600;
+        }
+        
+        input[type="date"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #555;
+            border-radius: 10px;
+            font-size: 16px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            transition: all 0.3s ease;
+        }
+        
+        input[type="date"]:focus {
+            outline: none;
+            border-color: #ff4444;
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 0 3px rgba(255, 68, 68, 0.2);
+        }
+        
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #8b0000 0%, #ff4444 100%);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(139, 0, 0, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(139, 0, 0, 0.6);
+            background: linear-gradient(135deg, #a00000 0%, #ff5555 100%);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #8b0000 0%, #4a0000 100%);
+            border: 2px solid #ff4444;
+            border-radius: 15px;
+            display: none;
+            animation: deathReveal 0.8s ease;
+            color: #fff;
+        }
+        
+        .result.show {
+            display: block;
+        }
+        
+        .result h3 {
+            margin-bottom: 15px;
+            font-size: 1.5em;
+            color: #ff6666;
+        }
+        
+        .result p {
+            font-size: 1.2em;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+        
+        .death-date {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #ff4444;
+            margin: 15px 0;
+        }
+        
+        .countdown {
+            font-size: 1.5em;
+            color: #ff4444;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+        }
+        
+        .disclaimer {
+            margin-top: 20px;
+            font-size: 0.85em;
+            color: #999;
+            font-style: italic;
+        }
+        
+        @keyframes deathReveal {
+            0% { 
+                opacity: 0; 
+                transform: translateY(20px) scale(0.9); 
+            }
+            50% { 
+                opacity: 0.5; 
+                transform: translateY(-5px) scale(1.02); 
+            }
+            100% { 
+                opacity: 1; 
+                transform: translateY(0) scale(1); 
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 20px;
+                margin: 10px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .skull {
+                font-size: 3em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="skull">💀</div>
+        <h1>DEATH CLOCK</h1>
+        <p class="subtitle">Discover your randomly generated death date and time</p>
+        
+        <div class="warning">
+            ⚠️ This is purely for entertainment purposes. Not based on real predictions!
+        </div>
+        
+        <form id="deathForm">
+            <div class="form-group">
+                <label for="birthDate">Enter Your Date of Birth:</label>
+                <input type="date" id="birthDate" name="birthDate" required>
+            </div>
+            
+            <button type="submit" class="btn">Reveal My Death Date</button>
+        </form>
+        
+        <div id="result" class="result">
+            <h3>💀 YOUR DEATH PREDICTION 💀</h3>
+            
+            <div class="death-date">
+                <p><strong>Death Date & Time:</strong></p>
+                <p id="deathDateTime" class="countdown"></p>
+            </div>
+            
+            <p id="ageAtDeath"></p>
+            <p id="yearsLeft"></p>
+            <p id="daysLeft"></p>
+            <p id="hoursLeft"></p>
+        </div>
+        
+        <p class="disclaimer">
+            This is a random generator for entertainment only. Please don't take it seriously!
+        </p>
+    </div>
+
+    <script>
+        document.getElementById('deathForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const birthDate = new Date(document.getElementById('birthDate').value);
+            const today = new Date();
+            
+            if (!birthDate || birthDate > today) {
+                alert('Please enter a valid birth date in the past!');
+                return;
+            }
+            
+            // Set SPECIFIC death date: December 25, 2025
+            const deathDate = new Date(2025, 11, 25); // Month is 0-indexed, so 11 = December
+            
+            // Add random time within that day for some variation
+            const randomHours = Math.floor(Math.random() * 24);      // 0-23 hours
+            const randomMinutes = Math.floor(Math.random() * 60);    // 0-59 minutes  
+            const randomSeconds = Math.floor(Math.random() * 60);    // 0-59 seconds
+            
+            deathDate.setHours(randomHours, randomMinutes, randomSeconds);
+            
+            // Calculate age at death
+            const ageAtDeath = Math.floor((deathDate - birthDate) / (365.25 * 24 * 60 * 60 * 1000));
+            
+            // Calculate time remaining
+            const timeRemaining = deathDate - today;
+            const yearsLeft = Math.floor(timeRemaining / (365.25 * 24 * 60 * 60 * 1000));
+            const daysLeft = Math.floor(timeRemaining / (24 * 60 * 60 * 1000));
+            const hoursLeft = Math.floor(timeRemaining / (60 * 60 * 1000));
+            
+            // Format death date
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: true
+            };
+            const formattedDeathDate = deathDate.toLocaleDateString('en-US', options);
+            
+            // Display results with dramatic effect + randomization details
+            document.getElementById('deathDateTime').innerHTML = formattedDeathDate;
+            document.getElementById('ageAtDeath').innerHTML = `⚰️ You will die at age <strong>${ageAtDeath}</strong>`;
+            document.getElementById('yearsLeft').innerHTML = `📅 Approximately <strong>${yearsLeft} years</strong> remaining`;
+            document.getElementById('daysLeft').innerHTML = `⏳ That's about <strong>${daysLeft.toLocaleString()} days</strong> left to live`;
+            document.getElementById('hoursLeft').innerHTML = `⏰ Or roughly <strong>${hoursLeft.toLocaleString()} hours</strong> remaining`;
+            
+            // Add time info to console
+            console.log(`💀 Death prediction: December 25, 2025 at ${randomHours}:${randomMinutes}:${randomSeconds}`);
+            
+            document.getElementById('result').classList.add('show');
+            
+            // Scroll to result
+            document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
+        });
+        
+        // Add some spooky sound effect simulation
+        function playDeathSound() {
+            // You could add actual sound files here
+            console.log('💀 Death prediction revealed...');
+        }
+    </script>
+</body>
+</html>
